@@ -109,6 +109,9 @@ cargo run --release -p gridcraft -- --sample sales --control 7979   # + JSON con
 cargo xtask ci                                                 # fmt, clippy, tests, assets, layering, wasm
 ```
 
+ZIP-based workbook I/O requires `zip >= 9.0.5` (GHSA-m665-v7pm-7grj).
+ZIP filename decoding errors are returned as import or package-validation errors.
+
 Choose Español under View → Interface language for [Spanish formula names, decimal commas, and semicolon arguments](docs/formula-input.md).
 Workbooks, clipboard exchange, and programmatic APIs retain canonical English syntax.
 

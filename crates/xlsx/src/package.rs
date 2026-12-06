@@ -46,7 +46,8 @@ impl<'a> Package<'a> {
         let mut names = HashMap::new();
         for i in 0..zip.len() {
             if let Some(n) = zip.name_for_index(i) {
-                names.entry(normalize(n)).or_insert(i);
+                let n = n.map_err(|e| IoError::Zip(e.to_string()))?;
+                names.entry(normalize(&n)).or_insert(i);
             }
         }
         Ok(Package { zip, names, total: 0 })
@@ -181,6 +182,17 @@ impl ZipOut {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zip_part_names_roundtrip() {
+        let mut out = ZipOut::new();
+        out.add("XL/worksheets/sheet1.xml", b"ascii").unwrap();
+        out.add("XL/media/café.xml", b"unicode").unwrap();
+        let bytes = out.finish().unwrap();
+        let mut package = Package::open(&bytes).unwrap();
+        assert_eq!(package.read("/xl/worksheets/sheet1.xml").unwrap().as_deref(), Some(b"ascii".as_slice()));
+        assert_eq!(package.read("/xl/media/café.xml").unwrap().as_deref(), Some(b"unicode".as_slice()));
+    }
 
     #[test]
     fn resolving() {
